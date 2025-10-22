@@ -1,0 +1,63 @@
+<script setup lang="ts">
+import PrimaryButton from '@/shared/components/PrimaryButton.vue'
+import TextInput from '@/shared/components/TextInput.vue'
+import SecondaryButton from '@/shared/components/SecondaryButton.vue'
+import { WaypointType, type Waypoint } from '../models/order.model'
+import { ref } from 'vue'
+
+const form = ref<Waypoint>({
+  id: '',
+  address: '',
+  type: WaypointType.PICKUP,
+})
+
+const emit = defineEmits<{
+  (e: 'close'): void
+  (e: 'addWaypoint', waypoint: Waypoint): void
+}>()
+
+const closeModal = () => {
+  emit('close')
+}
+
+const addWaypoint = () => {
+  emit('addWaypoint', {
+    id: crypto.randomUUID(),
+    address: form.value.address,
+    type: form.value.type,
+  })
+}
+</script>
+<template>
+  <Teleport to="body">
+    <div class="fixed inset-0 bg-black/50 flex justify-center items-center z-50">
+      <div class="bg-white p-8 rounded-lg shadow-lg w-full max-w-4xl">
+        <h1 class="text-3xl font-bold text-gray-800 mb-6">Create Order</h1>
+        <form>
+          <TextInput id="address" label="Waypoint Address" type="text" v-model="form.address" />
+          <select id="type" label="Waypoint Type" v-model="form.type">
+            <option value="pickup">Pickup</option>
+            <option value="delivery">Delivery</option>
+          </select>
+        </form>
+        <div class="flex justify-end gap-2">
+          <SecondaryButton label="Cancel" @click="closeModal" />
+          <PrimaryButton label="Add Waypoint" @click="addWaypoint" />
+        </div>
+      </div>
+    </div>
+  </Teleport>
+</template>
+
+<style scoped>
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+</style>
