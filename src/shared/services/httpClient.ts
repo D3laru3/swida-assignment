@@ -1,40 +1,72 @@
 export const httpClient = {
   get: async <T>(url: string): Promise<T> => {
-    const response = await fetch(url, {
+    return fetch(url, {
       headers: {
         'Content-Type': 'application/json',
       },
     })
-    return response.json()
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`)
+        }
+        return response.json()
+      })
+      .catch((error) => {
+        throw error
+      })
   },
   post: async <T>(url: string, data: unknown): Promise<T> => {
-    const response = await fetch(url, {
+    return fetch(url, {
       method: 'POST',
       body: JSON.stringify(data),
       headers: {
         'Content-Type': 'application/json',
       },
     })
-    return response.json()
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`)
+        }
+        return response.json()
+      })
+      .catch((error) => {
+        throw error
+      })
   },
   put: async <T>(url: string, data: unknown): Promise<T> => {
-    const response = await fetch(url, {
+    return fetch(url, {
       method: 'PUT',
       body: JSON.stringify(data),
       headers: {
         'Content-Type': 'application/json',
       },
     })
-    return response.json()
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`)
+        }
+        return response.json()
+      })
+      .catch((error) => {
+        throw error
+      })
   },
   delete: async <T>(url: string, data?: unknown): Promise<T> => {
-    const response = await fetch(url, {
+    return fetch(url, {
       method: 'DELETE',
       body: data ? JSON.stringify(data) : undefined,
       headers: {
         'Content-Type': 'application/json',
       },
     })
-    return response.json()
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`)
+        }
+        return response.json()
+      })
+      .catch((error) => {
+        throw error
+      })
   },
 }

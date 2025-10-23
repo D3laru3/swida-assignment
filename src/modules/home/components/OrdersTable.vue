@@ -5,6 +5,7 @@ import { PencilIcon, TrashIcon } from '@heroicons/vue/24/outline'
 import { useRouter } from 'vue-router'
 import type { Order } from '@/modules/order/createorder/models/order.model'
 import PaginationButtons from '@/shared/components/PaginationButtons.vue'
+import { formatDate } from '@/shared/utils/date.utils'
 
 const router = useRouter()
 const orderStore = useOrderStore()
@@ -14,7 +15,9 @@ const itemsPerPage = computed(() => orderStore.itemsPerPage)
 const currentPage = computed(() => orderStore.currentPage)
 
 onMounted(() => {
-  orderStore.fetchOrders()
+  orderStore.fetchOrders().catch((error) => {
+    console.error('Failed to fetch orders on mount:', error)
+  })
 })
 
 const editOrder = (id: string) => {
@@ -22,11 +25,15 @@ const editOrder = (id: string) => {
 }
 
 const deleteOrder = (id: string) => {
-  orderStore.deleteOrder(id)
+  orderStore.deleteOrder(id).catch((error) => {
+    console.error('Failed to delete order:', error)
+  })
 }
 
 const setCurrentPage = (page: number) => {
-  orderStore.fetchOrders(page, itemsPerPage.value)
+  orderStore.fetchOrders(page, itemsPerPage.value).catch((error) => {
+    console.error('Failed to fetch orders for page:', error)
+  })
 }
 </script>
 <template>
@@ -50,7 +57,7 @@ const setCurrentPage = (page: number) => {
             <span>{{ order.customerName }}</span>
           </td>
           <td class="table-cell">
-            <span>{{ order.date }}</span>
+            <span>{{ formatDate(order.date) }}</span>
           </td>
           <td class="table-cell">
             <span>{{ order.waypoints.length }}</span>

@@ -20,9 +20,9 @@ const updateCurrentPage = (value: number) => {
 }
 </script>
 <template>
-  <div class="flex justify-center items-center">
+  <div v-if="totalPages > 1" class="flex justify-center items-center">
     <button
-      class="btn-primary"
+      class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed hover:disabled:bg-blue-500"
       @click="updateCurrentPage(props.currentPage - 1)"
       :disabled="props.currentPage === 1"
     >
@@ -30,7 +30,7 @@ const updateCurrentPage = (value: number) => {
     </button>
     <span class="mx-4">{{ props.currentPage }} of {{ totalPages }}</span>
     <button
-      class="btn-primary"
+      class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed hover:disabled:bg-blue-500"
       @click="updateCurrentPage(props.currentPage + 1)"
       :disabled="props.currentPage === totalPages"
     >

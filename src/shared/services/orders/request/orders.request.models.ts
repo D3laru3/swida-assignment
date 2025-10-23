@@ -6,22 +6,20 @@ export interface CreateOrderRequest {
 
 export interface CreateWaypointRequest {
   address: string
-  type: 'pickup' | 'delivery'
+  type: WaypointType
+}
+
+export enum WaypointType {
+  PICKUP = 'pickup',
+  DELIVERY = 'delivery',
 }
 
 export interface UpdateOrderRequest {
   id: string
   orderNumber: string
   customerName: string
-  waypoints: UpdateWaypointRequest[]
+  waypoints: CreateWaypointRequest[]
 }
-
-export interface UpdateWaypointRequest {
-  id: string
-  address: string
-  type: 'pickup' | 'delivery'
-}
-
 export interface GetOrdersRequest {
   page: number
   itemsPerPage: number

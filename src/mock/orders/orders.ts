@@ -1,14 +1,11 @@
 import { BaseWaypointType, type BaseOrder } from '../../shared/services/orders/models/order.model'
-import type {
-  CreateOrderRequest,
-  GetOrdersRequest,
-  UpdateOrderRequest,
-} from '../../shared/services/orders/request/orders.request.models'
+import type { GetOrdersRequest } from '../../shared/services/orders/request/orders.request.models'
 import type { MockMethod } from 'vite-plugin-mock'
+import type { IncomingMessage, ServerResponse } from 'http'
 
 const orders: BaseOrder[] = [
   {
-    id: '1',
+    id: crypto.randomUUID(),
     orderNumber: '1234567890',
     customerName: 'John Doe',
     date: new Date().toISOString(),
@@ -26,8 +23,8 @@ const orders: BaseOrder[] = [
     ],
   },
   {
-    id: '2',
-    orderNumber: '1234567890',
+    id: crypto.randomUUID(),
+    orderNumber: '1234567891',
     customerName: 'Jane Doe',
     date: new Date().toISOString(),
     waypoints: [
@@ -44,8 +41,8 @@ const orders: BaseOrder[] = [
     ],
   },
   {
-    id: '3',
-    orderNumber: '1234567890',
+    id: crypto.randomUUID(),
+    orderNumber: '1234567892',
     customerName: 'Jim Doe',
     date: new Date().toISOString(),
     waypoints: [
@@ -60,48 +57,6 @@ const orders: BaseOrder[] = [
         type: BaseWaypointType.DELIVERY,
       },
     ],
-  },
-  {
-    id: '4',
-    orderNumber: '1234567890',
-    customerName: 'Jill Doe',
-    date: new Date().toISOString(),
-    waypoints: [],
-  },
-  {
-    id: '5',
-    orderNumber: '1234567890',
-    customerName: 'Jack Doe',
-    date: new Date().toISOString(),
-    waypoints: [],
-  },
-  {
-    id: '6',
-    orderNumber: '1234567890',
-    customerName: 'Jill Doe',
-    date: new Date().toISOString(),
-    waypoints: [],
-  },
-  {
-    id: '7',
-    orderNumber: '1234567890',
-    customerName: 'Jack Doe',
-    date: new Date().toISOString(),
-    waypoints: [],
-  },
-  {
-    id: '8',
-    orderNumber: '1234567890',
-    customerName: 'Jill Doe',
-    date: new Date().toISOString(),
-    waypoints: [],
-  },
-  {
-    id: '9',
-    orderNumber: '1234567890',
-    customerName: 'Jack Doe',
-    date: new Date().toISOString(),
-    waypoints: [],
   },
 ]
 
@@ -124,8 +79,12 @@ export default [
       const order = orders.find((order) => order.id === id)
       if (!order) {
         return {
-          code: 404,
-          message: 'Order not found',
+          status: 404,
+          statusText: 'Not Found',
+          body: {
+            success: false,
+            message: 'Order not found',
+          },
         }
       }
       return order
@@ -134,41 +93,114 @@ export default [
   {
     url: '/orders/create',
     method: 'POST',
-    response: ({ body }: { body: CreateOrderRequest }) => {
-      orders.push({
-        id: crypto.randomUUID(),
-        orderNumber: body.orderNumber,
-        customerName: body.customerName,
-        date: new Date().toISOString(),
-        waypoints: body.waypoints.map((waypoint) => ({
-          id: crypto.randomUUID(),
-          address: waypoint.address,
-          type: waypoint.type as BaseWaypointType,
-        })),
+    rawResponse: function (req: IncomingMessage, res: ServerResponse) {
+      let body = ''
+      req.on('data', (chunk: Buffer) => {
+        body += chunk.toString()
       })
-      return { success: true }
+      req.on('end', () => {
+        try {
+          const data = JSON.parse(body)
+          if (data.orderNumber && orders.some((order) => order.orderNumber === data.orderNumber)) {
+            res.statusCode = 409
+            res.setHeader('Content-Type', 'application/json')
+            res.end(
+              JSON.stringify({
+                success: false,
+                message: 'Order number already exists',
+              }),
+            )
+            return
+          }
+
+          // Create the order
+          orders.push({
+            id: crypto.randomUUID(),
+            orderNumber: data.orderNumber,
+            customerName: data.customerName,
+            date: new Date().toISOString(),
+            waypoints:
+              data.waypoints.map((waypoint: { address: string; type: string }) => ({
+                id: crypto.randomUUID(),
+                address: waypoint.address,
+                type: waypoint.type,
+              })) || [],
+          })
+
+          res.statusCode = 200
+          res.setHeader('Content-Type', 'application/json')
+          res.end(JSON.stringify({ success: true }))
+        } catch {
+          res.statusCode = 400
+          res.setHeader('Content-Type', 'application/json')
+          res.end(JSON.stringify({ success: false, message: 'Invalid JSON' }))
+        }
+      })
     },
   },
   {
     url: '/orders/update',
     method: 'PUT',
-    response: ({ body }: { body: UpdateOrderRequest }) => {
-      const index = orders.findIndex((order) => order.id === body.id)
-      if (index !== -1) {
-        orders[index] = {
-          id: body.id,
-          orderNumber: body.orderNumber,
-          customerName: body.customerName,
-          date: new Date().toISOString(),
-          waypoints: body.waypoints.map((waypoint) => ({
-            id: waypoint.id,
-            address: waypoint.address,
-            type: waypoint.type as BaseWaypointType,
-          })),
+    rawResponse: function (req: IncomingMessage, res: ServerResponse) {
+      let body = ''
+      req.on('data', (chunk: Buffer) => {
+        body += chunk.toString()
+      })
+      req.on('end', () => {
+        try {
+          const data = JSON.parse(body)
+          const index = orders.findIndex((order) => order.id === data.id)
+
+          if (index === -1) {
+            res.statusCode = 404
+            res.setHeader('Content-Type', 'application/json')
+            res.end(
+              JSON.stringify({
+                success: false,
+                message: 'Order not found',
+              }),
+            )
+            return
+          }
+
+          // Check if order number already exists (excluding current order)
+          if (
+            data.orderNumber &&
+            orders.some((order) => order.id !== data.id && order.orderNumber === data.orderNumber)
+          ) {
+            res.statusCode = 409
+            res.setHeader('Content-Type', 'application/json')
+            res.end(
+              JSON.stringify({
+                success: false,
+                message: 'Order number already exists',
+              }),
+            )
+            return
+          }
+
+          // Update the order
+          orders[index] = {
+            id: data.id,
+            orderNumber: data.orderNumber,
+            customerName: data.customerName,
+            date: new Date().toISOString(),
+            waypoints: data.waypoints.map((waypoint: { address: string; type: string }) => ({
+              id: crypto.randomUUID(),
+              address: waypoint.address,
+              type: waypoint.type,
+            })),
+          }
+
+          res.statusCode = 200
+          res.setHeader('Content-Type', 'application/json')
+          res.end(JSON.stringify({ success: true }))
+        } catch {
+          res.statusCode = 400
+          res.setHeader('Content-Type', 'application/json')
+          res.end(JSON.stringify({ success: false, message: 'Invalid JSON' }))
         }
-        return { success: true }
-      }
-      return { success: false }
+      })
     },
   },
   {
@@ -178,20 +210,28 @@ export default [
       const { id } = query
       if (!id) {
         return {
-          code: 400,
-          message: 'Missing order ID',
+          status: 400,
+          statusText: 'Bad Request',
+          body: {
+            success: false,
+            message: 'Missing order ID',
+          },
         }
       }
       const orderIndex = orders.findIndex((order) => order.id === id)
       if (orderIndex === -1) {
         return {
-          code: 404,
-          message: 'Order not found',
+          status: 404,
+          statusText: 'Not Found',
+          body: {
+            success: false,
+            message: 'Order not found',
+          },
         }
       }
       orders.splice(orderIndex, 1)
       return {
-        code: 200,
+        success: true,
         message: `Order with ID ${id} has been deleted`,
       }
     },

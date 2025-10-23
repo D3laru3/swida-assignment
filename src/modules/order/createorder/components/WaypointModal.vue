@@ -2,18 +2,20 @@
 import PrimaryButton from '@/shared/components/PrimaryButton.vue'
 import TextInput from '@/shared/components/TextInput.vue'
 import SecondaryButton from '@/shared/components/SecondaryButton.vue'
-import { WaypointType, type Waypoint } from '../models/order.model'
 import { reactive } from 'vue'
+import {
+  WaypointType,
+  type CreateWaypointRequest,
+} from '@/shared/services/orders/request/orders.request.models'
 
-const waypointForm = reactive<Waypoint>({
-  id: '',
+const waypointForm = reactive<CreateWaypointRequest>({
   address: '',
   type: WaypointType.PICKUP,
 })
 
 const emit = defineEmits<{
   (e: 'close'): void
-  (e: 'addWaypoint', waypoint: Waypoint): void
+  (e: 'addWaypoint', waypoint: CreateWaypointRequest): void
 }>()
 
 const closeModal = () => {
@@ -22,7 +24,6 @@ const closeModal = () => {
 
 const addWaypoint = () => {
   emit('addWaypoint', {
-    id: crypto.randomUUID(),
     address: waypointForm.address,
     type: waypointForm.type,
   })

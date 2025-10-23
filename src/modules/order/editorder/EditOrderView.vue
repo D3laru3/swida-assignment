@@ -2,8 +2,10 @@
 import { useOrderStore } from '@/shared/store/orderStore'
 import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import type { Waypoint } from '@/modules/order/createorder/models/order.model'
-import type { UpdateOrderRequest } from '@/shared/services/orders/request/orders.request.models'
+import type {
+  CreateWaypointRequest,
+  UpdateOrderRequest,
+} from '@/shared/services/orders/request/orders.request.models'
 import TextInput from '@/shared/components/TextInput.vue'
 import PrimaryButton from '@/shared/components/PrimaryButton.vue'
 import SecondaryButton from '@/shared/components/SecondaryButton.vue'
@@ -13,6 +15,7 @@ import { PlusIcon, TrashIcon } from '@heroicons/vue/24/outline'
 const router = useRouter()
 const orderStore = useOrderStore()
 const isWaypointModalOpen = ref<boolean>(false)
+const errorMessage = ref<string>('')
 
 const updateOrderForm = reactive<UpdateOrderRequest>({
   id: '',
@@ -22,14 +25,19 @@ const updateOrderForm = reactive<UpdateOrderRequest>({
 })
 
 onMounted(() => {
-  orderStore.getOrder(router.currentRoute.value.params.id as string).then((order) => {
-    if (order) {
-      updateOrderForm.id = order.id
-      updateOrderForm.orderNumber = order.orderNumber
-      updateOrderForm.customerName = order.customerName
-      updateOrderForm.waypoints = [...order.waypoints] // Add this line to copy waypoints
-    }
-  })
+  orderStore
+    .getOrder(router.currentRoute.value.params.id as string)
+    .then((order) => {
+      if (order) {
+        updateOrderForm.id = order.id
+        updateOrderForm.orderNumber = order.orderNumber
+        updateOrderForm.customerName = order.customerName
+        updateOrderForm.waypoints = [...order.waypoints]
+      }
+    })
+    .catch((error) => {
+      console.error('Failed to fetch order for editing:', error)
+    })
 })
 
 const openWaypointModal = () => {
@@ -40,18 +48,26 @@ const closeWaypointModal = () => {
   isWaypointModalOpen.value = false
 }
 
-const addWaypoint = (waypoint: Waypoint) => {
+const addWaypoint = (waypoint: CreateWaypointRequest) => {
   updateOrderForm.waypoints.push(waypoint)
   isWaypointModalOpen.value = false
 }
 
-const deleteWaypoint = (id: string) => {
-  updateOrderForm.waypoints = updateOrderForm.waypoints.filter((waypoint) => waypoint.id !== id)
+const deleteWaypoint = (index: number) => {
+  updateOrderForm.waypoints.splice(index, 1)
 }
 
 const updateOrder = () => {
-  orderStore.updateOrder(updateOrderForm)
-  router.back()
+  errorMessage.value = '' // Clear previous errors
+  orderStore
+    .updateOrder(updateOrderForm)
+    .then(() => {
+      router.back()
+    })
+    .catch((error) => {
+      errorMessage.value = error.message
+      console.error('Failed to update order:', error)
+    })
 }
 
 const closeEditOrder = () => {
@@ -66,12 +82,14 @@ const closeEditOrder = () => {
   />
   <div class="bg-white p-8 rounded-lg shadow-lg w-full max-w-4xl">
     <h1 class="text-3xl font-bold text-gray-800 mb-6">Edit Order</h1>
+
     <form id="updateOrderForm" @submit.prevent="updateOrder">
       <TextInput
         id="orderNumber"
         label="Order Number"
         type="text"
         v-model="updateOrderForm.orderNumber"
+        :error="errorMessage"
       />
       <TextInput
         id="customerName"
@@ -100,7 +118,7 @@ const closeEditOrder = () => {
               <button
                 type="button"
                 class="text-white bg-red-500 border border-red-500 w-6 h-6 rounded-md flex items-center justify-center cursor-pointer hover:bg-red-600"
-                @click="deleteWaypoint(waypoint.id)"
+                @click="deleteWaypoint(index)"
               >
                 <TrashIcon class="w-4 h-4 text-white" />
               </button>

@@ -3,12 +3,14 @@ import TextInput from '@/shared/components/TextInput.vue'
 import PrimaryButton from '@/shared/components/PrimaryButton.vue'
 import SecondaryButton from '@/shared/components/SecondaryButton.vue'
 import { useRouter } from 'vue-router'
-import type { Waypoint } from './models/order.model'
 import { ref, reactive } from 'vue'
 import WaypointModal from './components/WaypointModal.vue'
 import { useOrderStore } from '@/shared/store/orderStore'
 import { PlusIcon, TrashIcon } from '@heroicons/vue/24/outline'
-import type { CreateOrderRequest } from '@/shared/services/orders/request/orders.request.models'
+import type {
+  CreateOrderRequest,
+  CreateWaypointRequest,
+} from '@/shared/services/orders/request/orders.request.models'
 
 const router = useRouter()
 const orderStore = useOrderStore()
@@ -20,6 +22,7 @@ const createOrderForm = reactive<CreateOrderRequest>({
 })
 
 const isWaypointModalOpen = ref<boolean>(false)
+const errorMessage = ref<string>('')
 
 const openWaypointModal = () => {
   isWaypointModalOpen.value = true
@@ -29,7 +32,7 @@ const closeWaypointModal = () => {
   isWaypointModalOpen.value = false
 }
 
-const addWaypoint = (waypoint: Waypoint) => {
+const addWaypoint = (waypoint: CreateWaypointRequest) => {
   createOrderForm.waypoints.push(waypoint)
   isWaypointModalOpen.value = false
 }
@@ -43,8 +46,16 @@ const closeModal = () => {
 }
 
 const createOrder = () => {
-  orderStore.addOrder(createOrderForm)
-  router.back()
+  errorMessage.value = '' // Clear previous errors
+  orderStore
+    .addOrder(createOrderForm)
+    .then(() => {
+      router.back()
+    })
+    .catch((error) => {
+      errorMessage.value = error.message
+      console.error('Failed to create order:', error)
+    })
 }
 </script>
 <template>
@@ -55,12 +66,14 @@ const createOrder = () => {
   />
   <div class="bg-white p-8 rounded-lg shadow-lg w-full max-w-4xl">
     <h1 class="text-3xl font-bold text-gray-800 mb-6">Create Order</h1>
+
     <form id="createOrderForm" @submit.prevent="createOrder">
       <TextInput
         id="orderNumber"
         label="Order Number"
         type="text"
         v-model="createOrderForm.orderNumber"
+        :error="errorMessage"
       />
       <TextInput
         id="customerName"
