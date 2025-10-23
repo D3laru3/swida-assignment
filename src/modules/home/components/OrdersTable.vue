@@ -4,10 +4,14 @@ import { computed, onMounted } from 'vue'
 import { PencilIcon, TrashIcon } from '@heroicons/vue/24/outline'
 import { useRouter } from 'vue-router'
 import type { Order } from '@/modules/order/createorder/models/order.model'
+import PaginationButtons from '@/shared/components/PaginationButtons.vue'
 
 const router = useRouter()
 const orderStore = useOrderStore()
 const orders = computed<Order[]>(() => orderStore.orders)
+const totalItems = computed(() => orderStore.totalItems)
+const itemsPerPage = computed(() => orderStore.itemsPerPage)
+const currentPage = computed(() => orderStore.currentPage)
 
 onMounted(() => {
   orderStore.fetchOrders()
@@ -19,6 +23,10 @@ const editOrder = (id: string) => {
 
 const deleteOrder = (id: string) => {
   orderStore.deleteOrder(id)
+}
+
+const setCurrentPage = (page: number) => {
+  orderStore.fetchOrders(page, itemsPerPage.value)
 }
 </script>
 <template>
@@ -68,5 +76,12 @@ const deleteOrder = (id: string) => {
         </tr>
       </tbody>
     </table>
+    <PaginationButtons
+      class="mt-6"
+      :totalItems="totalItems"
+      :itemsPerPage="itemsPerPage"
+      :currentPage="currentPage"
+      @update:currentPage="setCurrentPage($event)"
+    />
   </div>
 </template>

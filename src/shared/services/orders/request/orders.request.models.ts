@@ -21,3 +21,8 @@ export interface UpdateWaypointRequest {
   address: string
   type: 'pickup' | 'delivery'
 }
+
+export interface GetOrdersRequest {
+  page: number
+  itemsPerPage: number
+}

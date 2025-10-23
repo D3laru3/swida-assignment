@@ -8,7 +8,7 @@ import { ref, reactive } from 'vue'
 import WaypointModal from './components/WaypointModal.vue'
 import { useOrderStore } from '@/shared/store/orderStore'
 import { PlusIcon, TrashIcon } from '@heroicons/vue/24/outline'
-import type { CreateOrderRequest } from '@/shared/services/orders/request/order.request.models'
+import type { CreateOrderRequest } from '@/shared/services/orders/request/orders.request.models'
 
 const router = useRouter()
 const orderStore = useOrderStore()

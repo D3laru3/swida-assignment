@@ -1,8 +1,9 @@
 import { BaseWaypointType, type BaseOrder } from '../../shared/services/orders/models/order.model'
 import type {
   CreateOrderRequest,
+  GetOrdersRequest,
   UpdateOrderRequest,
-} from '../../shared/services/orders/request/order.request.models'
+} from '../../shared/services/orders/request/orders.request.models'
 import type { MockMethod } from 'vite-plugin-mock'
 
 const orders: BaseOrder[] = [
@@ -60,13 +61,60 @@ const orders: BaseOrder[] = [
       },
     ],
   },
+  {
+    id: '4',
+    orderNumber: '1234567890',
+    customerName: 'Jill Doe',
+    date: new Date().toISOString(),
+    waypoints: [],
+  },
+  {
+    id: '5',
+    orderNumber: '1234567890',
+    customerName: 'Jack Doe',
+    date: new Date().toISOString(),
+    waypoints: [],
+  },
+  {
+    id: '6',
+    orderNumber: '1234567890',
+    customerName: 'Jill Doe',
+    date: new Date().toISOString(),
+    waypoints: [],
+  },
+  {
+    id: '7',
+    orderNumber: '1234567890',
+    customerName: 'Jack Doe',
+    date: new Date().toISOString(),
+    waypoints: [],
+  },
+  {
+    id: '8',
+    orderNumber: '1234567890',
+    customerName: 'Jill Doe',
+    date: new Date().toISOString(),
+    waypoints: [],
+  },
+  {
+    id: '9',
+    orderNumber: '1234567890',
+    customerName: 'Jack Doe',
+    date: new Date().toISOString(),
+    waypoints: [],
+  },
 ]
 
 export default [
   {
-    url: '/orders',
-    method: 'GET',
-    response: () => orders,
+    url: '/orders/get',
+    method: 'POST',
+    response: ({ body }: { body: GetOrdersRequest }) => ({
+      orders: orders.slice((body.page - 1) * body.itemsPerPage, body.page * body.itemsPerPage),
+      totalItems: orders.length,
+      currentPage: body.page,
+      itemsPerPage: body.itemsPerPage,
+    }),
   },
   {
     url: '/order',
@@ -84,7 +132,7 @@ export default [
     },
   },
   {
-    url: '/orders',
+    url: '/orders/create',
     method: 'POST',
     response: ({ body }: { body: CreateOrderRequest }) => {
       orders.push({
@@ -102,7 +150,7 @@ export default [
     },
   },
   {
-    url: '/orders',
+    url: '/orders/update',
     method: 'PUT',
     response: ({ body }: { body: UpdateOrderRequest }) => {
       const index = orders.findIndex((order) => order.id === body.id)
