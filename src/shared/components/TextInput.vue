@@ -3,6 +3,7 @@ const props = defineProps<{
   id: string
   label?: string
   type: string
+  modelValue?: string
 }>()
 
 const emit = defineEmits<{
@@ -24,6 +25,7 @@ const updateValue = (value: Event) => {
     <input
       :type="props.type"
       :id="props.id"
+      :value="props.modelValue"
       class="w-full px-3 py-2 border border-gray-300 rounded-md"
       @input="updateValue($event)"
     />
