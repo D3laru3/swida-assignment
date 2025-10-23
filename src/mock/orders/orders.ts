@@ -69,6 +69,21 @@ export default [
     response: () => orders,
   },
   {
+    url: '/order',
+    method: 'GET',
+    response: ({ query }: { query: { id: string } }) => {
+      const { id } = query
+      const order = orders.find((order) => order.id === id)
+      if (!order) {
+        return {
+          code: 404,
+          message: 'Order not found',
+        }
+      }
+      return order
+    },
+  },
+  {
     url: '/orders',
     method: 'POST',
     response: ({ body }: { body: CreateOrderRequest }) => {

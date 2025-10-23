@@ -1,0 +1,126 @@
+<script setup lang="ts">
+import { useOrderStore } from '@/shared/store/orderStore'
+import { onMounted, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import type { Waypoint } from '@/modules/order/createorder/models/order.model'
+import type { UpdateOrderRequest } from '@/shared/services/orders/request/order.request.models'
+import TextInput from '@/shared/components/TextInput.vue'
+import PrimaryButton from '@/shared/components/PrimaryButton.vue'
+import SecondaryButton from '@/shared/components/SecondaryButton.vue'
+import WaypointModal from '@/modules/order/createorder/components/WaypointModal.vue'
+import { PlusIcon, TrashIcon } from '@heroicons/vue/24/outline'
+
+const router = useRouter()
+const orderStore = useOrderStore()
+const isWaypointModalOpen = ref<boolean>(false)
+
+const updateOrderForm = reactive<UpdateOrderRequest>({
+  id: '',
+  orderNumber: '',
+  customerName: '',
+  waypoints: [],
+})
+
+onMounted(() => {
+  orderStore.getOrder(router.currentRoute.value.params.id as string).then((order) => {
+    if (order) {
+      updateOrderForm.id = order.id
+      updateOrderForm.orderNumber = order.orderNumber
+      updateOrderForm.customerName = order.customerName
+      updateOrderForm.waypoints = [...order.waypoints] // Add this line to copy waypoints
+    }
+  })
+})
+
+const openWaypointModal = () => {
+  isWaypointModalOpen.value = true
+}
+
+const closeWaypointModal = () => {
+  isWaypointModalOpen.value = false
+}
+
+const addWaypoint = (waypoint: Waypoint) => {
+  updateOrderForm.waypoints.push(waypoint)
+  isWaypointModalOpen.value = false
+}
+
+const deleteWaypoint = (id: string) => {
+  updateOrderForm.waypoints = updateOrderForm.waypoints.filter((waypoint) => waypoint.id !== id)
+}
+
+const updateOrder = () => {
+  orderStore.updateOrder(updateOrderForm)
+  router.back()
+}
+
+const closeEditOrder = () => {
+  router.back()
+}
+</script>
+<template>
+  <WaypointModal
+    v-if="isWaypointModalOpen"
+    @close="closeWaypointModal"
+    @addWaypoint="addWaypoint($event)"
+  />
+  <div class="bg-white p-8 rounded-lg shadow-lg w-full max-w-4xl">
+    <h1 class="text-3xl font-bold text-gray-800 mb-6">Edit Order</h1>
+    <form id="updateOrderForm" @submit.prevent="updateOrder">
+      <TextInput
+        id="orderNumber"
+        label="Order Number"
+        type="text"
+        v-model="updateOrderForm.orderNumber"
+      />
+      <TextInput
+        id="customerName"
+        label="Customer Name"
+        type="text"
+        v-model="updateOrderForm.customerName"
+      />
+      <label for="waypoints" class="block text-gray-700 font-bold mb-2">Waypoints</label>
+      <table class="table w-full mb-4">
+        <thead class="bg-gray-200">
+          <tr>
+            <th class="table-header">Address</th>
+            <th class="table-header">Type</th>
+            <th class="table-header max-w-6">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(waypoint, index) in updateOrderForm.waypoints" :key="index" class="table-row">
+            <td class="table-cell">
+              <span>{{ waypoint.address }}</span>
+            </td>
+            <td class="table-cell">
+              <span>{{ waypoint.type }}</span>
+            </td>
+            <td class="table-cell max-w-6">
+              <button
+                type="button"
+                class="text-white bg-red-500 border border-red-500 w-6 h-6 rounded-md flex items-center justify-center cursor-pointer hover:bg-red-600"
+                @click="deleteWaypoint(waypoint.id)"
+              >
+                <TrashIcon class="w-4 h-4 text-white" />
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="flex justify-start">
+        <button
+          type="button"
+          class="text-white bg-blue-500 border border-blue-500 w-full h-6 rounded-md flex items-center justify-center cursor-pointer hover:bg-blue-600"
+          @click="openWaypointModal"
+        >
+          <PlusIcon class="w-4 h-4 text-white" />
+        </button>
+      </div>
+    </form>
+    <div class="flex justify-end gap-2 mt-4">
+      <SecondaryButton label="Cancel" @click="closeEditOrder" />
+      <PrimaryButton label="Update Order" type="submit" form="updateOrderForm" />
+    </div>
+  </div>
+</template>

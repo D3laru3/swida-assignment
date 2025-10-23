@@ -20,9 +20,8 @@ export const useOrderStore = defineStore('order', {
     async fetchOrders(): Promise<void> {
       this.orders = await orderService.getOrders()
     },
-    async getOrder(id: string): Promise<void> {
-      await orderService.getOrder(id)
-      await this.fetchOrders()
+    async getOrder(id: string): Promise<Order | undefined> {
+      return await orderService.getOrder(id)
     },
     async updateOrder(order: UpdateOrderRequest) {
       await orderService.updateOrder(order)

@@ -4,19 +4,19 @@ import type { CreateOrderRequest, UpdateOrderRequest } from './request/order.req
 
 export const orderService = {
   getOrders: async (): Promise<Order[]> => {
-    const response = await httpClient.get<Order[]>('orders')
+    const response = await httpClient.get<Order[]>('/orders')
     return response
   },
   getOrder: async (id: string): Promise<Order> => {
-    const response = await httpClient.get<Order>(`orders/${id}`)
+    const response = await httpClient.get<Order>(`/order?id=${id}`)
     return response
   },
   createOrder: async (order: CreateOrderRequest): Promise<Order> => {
-    const response = await httpClient.post<Order>('orders', order)
+    const response = await httpClient.post<Order>('/orders', order)
     return response
   },
   updateOrder: async (order: UpdateOrderRequest): Promise<Order> => {
-    const response = await httpClient.put<Order>(`orders/${order.id}`, order)
+    const response = await httpClient.put<Order>(`/orders`, order)
     return response
   },
   deleteOrder: async (id: string): Promise<void> => {

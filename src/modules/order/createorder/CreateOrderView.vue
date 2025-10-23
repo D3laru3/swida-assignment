@@ -7,13 +7,13 @@ import type { Waypoint } from './models/order.model'
 import { ref, reactive } from 'vue'
 import WaypointModal from './components/WaypointModal.vue'
 import { useOrderStore } from '@/shared/store/orderStore'
-import { PlusIcon } from '@heroicons/vue/24/outline'
+import { PlusIcon, TrashIcon } from '@heroicons/vue/24/outline'
 import type { CreateOrderRequest } from '@/shared/services/orders/request/order.request.models'
 
 const router = useRouter()
 const orderStore = useOrderStore()
 
-const form = reactive<CreateOrderRequest>({
+const createOrderForm = reactive<CreateOrderRequest>({
   orderNumber: '',
   customerName: '',
   waypoints: [],
@@ -30,8 +30,12 @@ const closeWaypointModal = () => {
 }
 
 const addWaypoint = (waypoint: Waypoint) => {
-  form.waypoints.push(waypoint)
+  createOrderForm.waypoints.push(waypoint)
   isWaypointModalOpen.value = false
+}
+
+const deleteWaypoint = (index: number) => {
+  createOrderForm.waypoints.splice(index, 1)
 }
 
 const closeModal = () => {
@@ -39,7 +43,7 @@ const closeModal = () => {
 }
 
 const createOrder = () => {
-  orderStore.addOrder(form)
+  orderStore.addOrder(createOrderForm)
   router.back()
 }
 </script>
@@ -52,23 +56,43 @@ const createOrder = () => {
   <div class="bg-white p-8 rounded-lg shadow-lg w-full max-w-4xl">
     <h1 class="text-3xl font-bold text-gray-800 mb-6">Create Order</h1>
     <form id="createOrderForm" @submit.prevent="createOrder">
-      <TextInput id="orderNumber" label="Order Number" type="text" v-model="form.orderNumber" />
-      <TextInput id="customerName" label="Customer Name" type="text" v-model="form.customerName" />
+      <TextInput
+        id="orderNumber"
+        label="Order Number"
+        type="text"
+        v-model="createOrderForm.orderNumber"
+      />
+      <TextInput
+        id="customerName"
+        label="Customer Name"
+        type="text"
+        v-model="createOrderForm.customerName"
+      />
       <label for="waypoints" class="block text-gray-700 font-bold mb-2">Waypoints</label>
       <table class="table w-full mb-4">
         <thead class="bg-gray-200">
           <tr>
             <th class="table-header">Address</th>
             <th class="table-header">Type</th>
+            <th class="table-header max-w-6">Actions</th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(waypoint, index) in form.waypoints" :key="index" class="table-row">
+          <tr v-for="(waypoint, index) in createOrderForm.waypoints" :key="index" class="table-row">
             <td class="table-cell">
               <span>{{ waypoint.address }}</span>
             </td>
             <td class="table-cell">
               <span>{{ waypoint.type }}</span>
+            </td>
+            <td class="table-cell max-w-6">
+              <button
+                type="button"
+                class="text-white bg-red-500 border border-red-500 w-6 h-6 rounded-md flex items-center justify-center cursor-pointer hover:bg-red-600"
+                @click="deleteWaypoint(index)"
+              >
+                <TrashIcon class="w-4 h-4 text-white" />
+              </button>
             </td>
           </tr>
         </tbody>
