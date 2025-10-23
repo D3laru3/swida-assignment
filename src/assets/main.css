@@ -16,3 +16,31 @@
     display: flex;
   }
 }
+
+@layer components {
+  .btn-primary {
+    @apply bg-blue-500 text-white px-4 py-2 rounded-md cursor-pointer hover:bg-blue-600;
+  }
+  .btn-secondary {
+    @apply bg-white text-black border border-gray-300 px-4 py-2 rounded-md cursor-pointer hover:bg-gray-100;
+  }
+
+  .table {
+    @apply min-w-full bg-white border border-gray-200 table-auto;
+  }
+  .table-header {
+    @apply px-4 py-2 text-left text-xs font-medium text-gray-600 uppercase tracking-wider;
+  }
+  .table-row {
+    @apply even:bg-gray-50 odd:bg-white hover:bg-gray-50 border-b border-gray-200;
+  }
+  .table-cell {
+    @apply px-4 py-2 max-w-48;
+  }
+  .table-cell > span {
+    @apply text-sm text-gray-500 w-full overflow-hidden text-ellipsis line-clamp-3 whitespace-normal;
+  }
+  .table-cell-actions {
+    @apply min-w-full px-4 py-2 text-center text-sm flex items-center justify-center gap-2;
+  }
+}

@@ -3,17 +3,19 @@ import TextInput from '@/shared/components/TextInput.vue'
 import PrimaryButton from '@/shared/components/PrimaryButton.vue'
 import SecondaryButton from '@/shared/components/SecondaryButton.vue'
 import { useRouter } from 'vue-router'
-import type { Order, Waypoint } from './models/order.model'
-import { ref } from 'vue'
+import type { Waypoint } from './models/order.model'
+import { ref, reactive } from 'vue'
 import WaypointModal from './components/WaypointModal.vue'
+import { useOrderStore } from '@/shared/store/orderStore'
+import { PlusIcon } from '@heroicons/vue/24/outline'
+import type { CreateOrderRequest } from '@/shared/services/orders/request/order.request.models'
 
 const router = useRouter()
+const orderStore = useOrderStore()
 
-const form = ref<Order>({
-  id: crypto.randomUUID(),
+const form = reactive<CreateOrderRequest>({
   orderNumber: '',
   customerName: '',
-  date: new Date(),
   waypoints: [],
 })
 
@@ -28,8 +30,7 @@ const closeWaypointModal = () => {
 }
 
 const addWaypoint = (waypoint: Waypoint) => {
-  form.value.waypoints.push(waypoint)
-  console.log(form.value.waypoints)
+  form.waypoints.push(waypoint)
   isWaypointModalOpen.value = false
 }
 
@@ -38,7 +39,8 @@ const closeModal = () => {
 }
 
 const createOrder = () => {
-  console.log(form.value)
+  orderStore.addOrder(form)
+  router.back()
 }
 </script>
 <template>
@@ -53,18 +55,31 @@ const createOrder = () => {
       <TextInput id="orderNumber" label="Order Number" type="text" v-model="form.orderNumber" />
       <TextInput id="customerName" label="Customer Name" type="text" v-model="form.customerName" />
       <label for="waypoints" class="block text-gray-700 font-bold mb-2">Waypoints</label>
-      <div class="flex flex-col gap-2">
-        <div v-for="waypoint in form.waypoints" :key="waypoint.id">
-          <span>{{ waypoint.address }}</span>
-          <span>{{ waypoint.type }}</span>
-        </div>
-      </div>
+      <table class="table w-full mb-4">
+        <thead class="bg-gray-200">
+          <tr>
+            <th class="table-header">Address</th>
+            <th class="table-header">Type</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="(waypoint, index) in form.waypoints" :key="index" class="table-row">
+            <td class="table-cell">
+              <span>{{ waypoint.address }}</span>
+            </td>
+            <td class="table-cell">
+              <span>{{ waypoint.type }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
       <div class="flex justify-start">
         <button
-          class="bg-white text-blue-500 border border-blue-500 w-10 h-10 rounded-md flex items-center justify-center cursor-pointer hover:bg-blue-100"
+          type="button"
+          class="text-white bg-blue-500 border border-blue-500 w-full h-6 rounded-md flex items-center justify-center cursor-pointer hover:bg-blue-600"
           @click="openWaypointModal"
         >
-          +
+          <PlusIcon class="w-4 h-4 text-white" />
         </button>
       </div>
     </form>

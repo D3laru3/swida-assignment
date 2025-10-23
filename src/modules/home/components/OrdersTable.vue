@@ -1,50 +1,69 @@
 <script setup lang="ts">
-import type { Order } from '@/modules/createorder/models/order.model'
+import { useOrderStore } from '@/shared/store/orderStore'
+import { computed, onMounted } from 'vue'
+import { PencilIcon, TrashIcon } from '@heroicons/vue/24/outline'
+import { useRouter } from 'vue-router'
+import type { Order } from '@/modules/order/createorder/models/order.model'
 
-const props = defineProps<{
-  orders: Order[] | undefined
-}>()
+const router = useRouter()
+const orderStore = useOrderStore()
+const orders = computed<Order[]>(() => orderStore.orders)
+
+onMounted(() => {
+  orderStore.fetchOrders()
+})
+
+const editOrder = (id: string) => {
+  router.push(`/edit-order/${id}`)
+}
+
+const deleteOrder = (id: string) => {
+  orderStore.deleteOrder(id)
+}
 </script>
 <template>
   <div class="overflow-x-auto">
-    <table class="min-w-full bg-white border border-gray-200">
-      <thead class="bg-gray-50">
+    <table class="table">
+      <thead class="bg-gray-200">
         <tr>
-          <th
-            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-          >
-            Order Number
-          </th>
-          <th
-            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-          >
-            Customer Name
-          </th>
-          <th
-            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-          >
-            Date
-          </th>
-          <th
-            class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-          >
-            Waypoints
-          </th>
+          <th class="table-header">Order Number</th>
+          <th class="table-header">Customer Name</th>
+          <th class="table-header">Date</th>
+          <th class="table-header">Waypoints</th>
+          <th class="table-header">Actions</th>
         </tr>
       </thead>
-      <tbody class="bg-white divide-y divide-gray-200">
-        <tr v-for="order in props.orders" :key="order.id" class="hover:bg-gray-50">
-          <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-            {{ order.orderNumber }}
+      <tbody>
+        <tr v-for="order in orders" :key="order.id" class="table-row">
+          <td class="table-cell">
+            <span>{{ order.orderNumber }}</span>
           </td>
-          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-            {{ order.customerName }}
+          <td class="table-cell">
+            <span>{{ order.customerName }}</span>
           </td>
-          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-            {{ order.date.toLocaleDateString() }}
+          <td class="table-cell">
+            <span>{{ order.date }}</span>
           </td>
-          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-            {{ order.waypoints.length }}
+          <td class="table-cell">
+            <span>{{ order.waypoints.length }}</span>
+          </td>
+          <td>
+            <div class="table-cell-actions">
+              <button
+                type="button"
+                class="text-blue-500 hover:text-blue-700 cursor-pointer mr-2"
+                @click="editOrder(order.id)"
+              >
+                <PencilIcon class="w-6 h-6" />
+              </button>
+              <button
+                type="button"
+                class="text-red-500 hover:text-red-700 cursor-pointer"
+                @click="deleteOrder(order.id)"
+              >
+                <TrashIcon class="w-6 h-6" />
+              </button>
+            </div>
           </td>
         </tr>
       </tbody>

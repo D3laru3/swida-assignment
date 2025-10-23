@@ -1,6 +1,6 @@
 import HomeView from '@/modules/home/HomeView.vue'
-import CreateOrderView from '@/modules/createorder/CreateOrderView.vue'
 import { createRouter, createWebHistory } from 'vue-router'
+import CreateOrderView from '@/modules/order/createorder/CreateOrderView.vue'
 
 const routes = [
   { path: '/', component: HomeView },

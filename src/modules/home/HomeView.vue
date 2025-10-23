@@ -15,6 +15,6 @@ const goToCreateOrder = () => {
       <h1 class="text-3xl font-bold text-gray-800 mb-6">Orders List</h1>
       <PrimaryButton label="Add Order" @click="goToCreateOrder"> </PrimaryButton>
     </div>
-    <OrdersTable :orders="[]" />
+    <OrdersTable />
   </div>
 </template>

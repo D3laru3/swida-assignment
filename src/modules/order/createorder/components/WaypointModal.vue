@@ -3,9 +3,9 @@ import PrimaryButton from '@/shared/components/PrimaryButton.vue'
 import TextInput from '@/shared/components/TextInput.vue'
 import SecondaryButton from '@/shared/components/SecondaryButton.vue'
 import { WaypointType, type Waypoint } from '../models/order.model'
-import { ref } from 'vue'
+import { reactive } from 'vue'
 
-const form = ref<Waypoint>({
+const waypointForm = reactive<Waypoint>({
   id: '',
   address: '',
   type: WaypointType.PICKUP,
@@ -23,8 +23,8 @@ const closeModal = () => {
 const addWaypoint = () => {
   emit('addWaypoint', {
     id: crypto.randomUUID(),
-    address: form.value.address,
-    type: form.value.type,
+    address: waypointForm.address,
+    type: waypointForm.type,
   })
 }
 </script>
@@ -34,8 +34,18 @@ const addWaypoint = () => {
       <div class="bg-white p-8 rounded-lg shadow-lg w-full max-w-4xl">
         <h1 class="text-3xl font-bold text-gray-800 mb-6">Create Order</h1>
         <form>
-          <TextInput id="address" label="Waypoint Address" type="text" v-model="form.address" />
-          <select id="type" label="Waypoint Type" v-model="form.type">
+          <TextInput
+            id="address"
+            label="Waypoint Address"
+            type="text"
+            v-model="waypointForm.address"
+          />
+          <select
+            class="w-full mb-4 px-3 py-2 border border-gray-300 rounded-md"
+            id="type"
+            label="Waypoint Type"
+            v-model="waypointForm.type"
+          >
             <option value="pickup">Pickup</option>
             <option value="delivery">Delivery</option>
           </select>

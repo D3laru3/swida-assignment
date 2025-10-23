@@ -11,10 +11,7 @@ const onClick = () => {
 }
 </script>
 <template>
-  <button
-    class="bg-blue-500 text-white px-4 py-2 rounded-md cursor-pointer hover:bg-blue-600"
-    @click="onClick"
-  >
+  <button class="btn-primary" @click="onClick">
     {{ props.label }}
   </button>
 </template>
