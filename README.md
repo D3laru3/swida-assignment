@@ -1,6 +1,6 @@
 # Swida Assignment - Order Management System
 
-A Vue.js application for managing delivery orders with waypoints. This project demonstrates a modern frontend architecture with TypeScript, state management, and mock API integration.
+A Vue.js application for managing delivery orders with waypoints. This project demonstrates a frontend architecture with TypeScript, state management, and mock API integration.
 
 ## 🚀 Setup Instructions
 
@@ -82,9 +82,9 @@ The application includes the following mock endpoints in `src/mock/orders/orders
 
 The mock includes sample orders with:
 
-- Order numbers (0, 1, 2)
+- Order numbers (0, 1, 2) (unique)
 - Customer names (John Doe, Jane Doe, Jim Doe)
-- Timestamps
+- Order date 
 - Waypoints (pickup and delivery locations)
 
 ### Mock API Features
@@ -107,8 +107,7 @@ The mock includes sample orders with:
    - Better IDE support and error catching
 
 3. **Pinia for State Management**
-   - Modern replacement for Vuex
-   - Better TypeScript support and simpler API
+   - TypeScript support and simpler API
 
 4. **Tailwind CSS**
    - Utility-first CSS framework for rapid UI development
@@ -133,7 +132,6 @@ The mock includes sample orders with:
 3. **Component Composition**
    - Reusable UI components (`shared/components/`)
    - Feature-specific components in modules
-   - Consistent component API
 
 ### Business Logic Assumptions
 
@@ -153,7 +151,7 @@ The mock includes sample orders with:
 
 4. **Data Validation**
    - Order numbers must be unique
-   - Required fields: order number, customer name, date
+   - Required fields: order number 
    - Waypoints are optional but validated when present
 
 ## 🏃‍♂️ How to Run the App
