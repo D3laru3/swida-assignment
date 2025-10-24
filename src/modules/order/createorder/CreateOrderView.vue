@@ -3,7 +3,7 @@ import TextInput from '@/shared/components/TextInput.vue'
 import PrimaryButton from '@/shared/components/PrimaryButton.vue'
 import SecondaryButton from '@/shared/components/SecondaryButton.vue'
 import { useRouter } from 'vue-router'
-import { ref, reactive } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import WaypointModal from './components/WaypointModal.vue'
 import { useOrderStore } from '@/shared/store/orderStore'
 import { PlusIcon, TrashIcon } from '@heroicons/vue/24/outline'
@@ -11,18 +11,28 @@ import type {
   CreateOrderRequest,
   CreateWaypointRequest,
 } from '@/shared/services/orders/request/orders.request.models'
+import VueDatePicker from '@vuepic/vue-datepicker'
+import '@vuepic/vue-datepicker/dist/main.css'
 
 const router = useRouter()
 const orderStore = useOrderStore()
 
+const isWaypointModalOpen = ref<boolean>(false)
+const errorMessage = ref<string>('')
 const createOrderForm = reactive<CreateOrderRequest>({
   orderNumber: '',
   customerName: '',
+  date: new Date(),
   waypoints: [],
 })
 
-const isWaypointModalOpen = ref<boolean>(false)
-const errorMessage = ref<string>('')
+const isOrderNumberValid = computed(() => {
+  return createOrderForm.orderNumber.trim().length > 0
+})
+
+const clearErrorMessage = () => {
+  errorMessage.value = ''
+}
 
 const openWaypointModal = () => {
   isWaypointModalOpen.value = true
@@ -46,7 +56,10 @@ const closeModal = () => {
 }
 
 const createOrder = () => {
-  errorMessage.value = '' // Clear previous errors
+  if (!isOrderNumberValid.value) {
+    errorMessage.value = 'Order number is required'
+    return
+  }
   orderStore
     .addOrder(createOrderForm)
     .then(() => {
@@ -58,6 +71,7 @@ const createOrder = () => {
     })
 }
 </script>
+
 <template>
   <WaypointModal
     v-if="isWaypointModalOpen"
@@ -74,12 +88,22 @@ const createOrder = () => {
         type="text"
         v-model="createOrderForm.orderNumber"
         :error="errorMessage"
+        @input="clearErrorMessage"
+        required
       />
       <TextInput
         id="customerName"
         label="Customer Name"
         type="text"
         v-model="createOrderForm.customerName"
+      />
+      <VueDatePicker
+        id="date"
+        class="w-full mb-4"
+        label="Date"
+        auto-apply
+        v-model="createOrderForm.date"
+        :month-change-on-scroll="false"
       />
       <label for="waypoints" class="block text-gray-700 font-bold mb-2">Waypoints</label>
       <table class="table w-full mb-4">

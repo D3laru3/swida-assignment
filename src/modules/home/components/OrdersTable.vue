@@ -49,7 +49,7 @@ const setCurrentPage = (page: number) => {
         </tr>
       </thead>
       <tbody>
-        <tr v-for="order in orders" :key="order.id" class="table-row">
+        <tr v-for="order in orders" :key="order.orderNumber" class="table-row">
           <td class="table-cell">
             <span>{{ order.orderNumber }}</span>
           </td>
@@ -67,14 +67,14 @@ const setCurrentPage = (page: number) => {
               <button
                 type="button"
                 class="text-blue-500 hover:text-blue-700 cursor-pointer mr-2"
-                @click="editOrder(order.id)"
+                @click="editOrder(order.orderNumber)"
               >
                 <PencilIcon class="w-6 h-6" />
               </button>
               <button
                 type="button"
                 class="text-red-500 hover:text-red-700 cursor-pointer"
-                @click="deleteOrder(order.id)"
+                @click="deleteOrder(order.orderNumber)"
               >
                 <TrashIcon class="w-6 h-6" />
               </button>

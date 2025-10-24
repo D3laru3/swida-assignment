@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useOrderStore } from '@/shared/store/orderStore'
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import type {
   CreateWaypointRequest,
@@ -11,17 +11,23 @@ import PrimaryButton from '@/shared/components/PrimaryButton.vue'
 import SecondaryButton from '@/shared/components/SecondaryButton.vue'
 import WaypointModal from '@/modules/order/createorder/components/WaypointModal.vue'
 import { PlusIcon, TrashIcon } from '@heroicons/vue/24/outline'
+import VueDatePicker from '@vuepic/vue-datepicker'
+import '@vuepic/vue-datepicker/dist/main.css'
 
 const router = useRouter()
 const orderStore = useOrderStore()
+
 const isWaypointModalOpen = ref<boolean>(false)
 const errorMessage = ref<string>('')
-
 const updateOrderForm = reactive<UpdateOrderRequest>({
-  id: '',
   orderNumber: '',
+  date: new Date(),
   customerName: '',
   waypoints: [],
+})
+
+const isOrderNumberValid = computed(() => {
+  return updateOrderForm.orderNumber.trim().length > 0
 })
 
 onMounted(() => {
@@ -29,16 +35,20 @@ onMounted(() => {
     .getOrder(router.currentRoute.value.params.id as string)
     .then((order) => {
       if (order) {
-        updateOrderForm.id = order.id
         updateOrderForm.orderNumber = order.orderNumber
         updateOrderForm.customerName = order.customerName
+        updateOrderForm.date = new Date(order.date)
         updateOrderForm.waypoints = [...order.waypoints]
       }
     })
-    .catch((error) => {
-      console.error('Failed to fetch order for editing:', error)
+    .catch(() => {
+      // TODO: Handle error {{error.message}} when order not found.
     })
 })
+
+const clearErrorMessage = () => {
+  errorMessage.value = ''
+}
 
 const openWaypointModal = () => {
   isWaypointModalOpen.value = true
@@ -58,7 +68,10 @@ const deleteWaypoint = (index: number) => {
 }
 
 const updateOrder = () => {
-  errorMessage.value = '' // Clear previous errors
+  if (!isOrderNumberValid.value) {
+    errorMessage.value = 'Order number is required'
+    return
+  }
   orderStore
     .updateOrder(updateOrderForm)
     .then(() => {
@@ -66,7 +79,6 @@ const updateOrder = () => {
     })
     .catch((error) => {
       errorMessage.value = error.message
-      console.error('Failed to update order:', error)
     })
 }
 
@@ -74,6 +86,7 @@ const closeEditOrder = () => {
   router.back()
 }
 </script>
+
 <template>
   <WaypointModal
     v-if="isWaypointModalOpen"
@@ -90,12 +103,22 @@ const closeEditOrder = () => {
         type="text"
         v-model="updateOrderForm.orderNumber"
         :error="errorMessage"
+        @input="clearErrorMessage"
+        required
       />
       <TextInput
         id="customerName"
         label="Customer Name"
         type="text"
         v-model="updateOrderForm.customerName"
+      />
+      <VueDatePicker
+        id="date"
+        label="Date"
+        auto-apply
+        v-model="updateOrderForm.date"
+        :month-change-on-scroll="false"
+        class="w-full mb-4"
       />
       <label for="waypoints" class="block text-gray-700 font-bold mb-2">Waypoints</label>
       <table class="table w-full mb-4">

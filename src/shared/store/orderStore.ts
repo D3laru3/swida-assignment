@@ -34,7 +34,6 @@ export const useOrderStore = defineStore('order', {
         })
         .then((response) => {
           this.orders = response.orders.map((order) => ({
-            id: order.id,
             orderNumber: order.orderNumber,
             customerName: order.customerName,
             date: order.date,

@@ -1,5 +1,4 @@
 export interface BaseOrder {
-  id: string
   orderNumber: string
   customerName: string
   date: string

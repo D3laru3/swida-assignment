@@ -9,6 +9,7 @@ const goToCreateOrder = () => {
   router.push('/create-order')
 }
 </script>
+
 <template>
   <div class="bg-white p-8 rounded-lg shadow-lg w-full max-w-4xl">
     <div class="flex justify-between items-center mb-6">

@@ -1,6 +1,7 @@
 export interface CreateOrderRequest {
   orderNumber: string
   customerName: string
+  date: Date
   waypoints: CreateWaypointRequest[]
 }
 
@@ -15,7 +16,7 @@ export enum WaypointType {
 }
 
 export interface UpdateOrderRequest {
-  id: string
+  date: Date
   orderNumber: string
   customerName: string
   waypoints: CreateWaypointRequest[]

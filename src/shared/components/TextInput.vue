@@ -4,6 +4,8 @@ const props = defineProps<{
   label?: string
   type: string
   modelValue?: string
+  required?: boolean
+  error?: string
 }>()
 
 const emit = defineEmits<{
@@ -17,11 +19,15 @@ const updateValue = (value: Event) => {
   }
 }
 </script>
+
 <template>
   <div class="mb-4">
-    <label v-if="props.label" :for="props.id" class="block text-gray-700 font-bold mb-2">{{
-      props.label
-    }}</label>
+    <div class="flex gap-1">
+      <label v-if="props.label" :for="props.id" class="block text-gray-700 font-bold mb-2">{{
+        props.label
+      }}</label>
+      <span v-if="props.required" class="text-red-500">*</span>
+    </div>
     <input
       :type="props.type"
       :id="props.id"
@@ -29,5 +35,7 @@ const updateValue = (value: Event) => {
       class="w-full px-3 py-2 border border-gray-300 rounded-md"
       @input="updateValue($event)"
     />
+
+    <p v-if="props.error" class="text-red-500 text-sm">{{ props.error }}</p>
   </div>
 </template>

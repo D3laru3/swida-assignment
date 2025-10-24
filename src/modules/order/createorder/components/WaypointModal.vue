@@ -2,15 +2,20 @@
 import PrimaryButton from '@/shared/components/PrimaryButton.vue'
 import TextInput from '@/shared/components/TextInput.vue'
 import SecondaryButton from '@/shared/components/SecondaryButton.vue'
-import { reactive } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import {
   WaypointType,
   type CreateWaypointRequest,
 } from '@/shared/services/orders/request/orders.request.models'
 
+const errorMessage = ref<string>('')
 const waypointForm = reactive<CreateWaypointRequest>({
   address: '',
   type: WaypointType.PICKUP,
+})
+
+const isAddressValid = computed(() => {
+  return waypointForm.address.trim().length > 0
 })
 
 const emit = defineEmits<{
@@ -22,24 +27,36 @@ const closeModal = () => {
   emit('close')
 }
 
+const clearErrorMessage = () => {
+  errorMessage.value = ''
+}
+
 const addWaypoint = () => {
+  if (!isAddressValid.value) {
+    errorMessage.value = 'Address is required'
+    return
+  }
   emit('addWaypoint', {
     address: waypointForm.address,
     type: waypointForm.type,
   })
 }
 </script>
+
 <template>
   <Teleport to="body">
     <div class="fixed inset-0 bg-black/50 flex justify-center items-center z-50">
       <div class="bg-white p-8 rounded-lg shadow-lg w-full max-w-4xl">
-        <h1 class="text-3xl font-bold text-gray-800 mb-6">Create Order</h1>
+        <h1 class="text-3xl font-bold text-gray-800 mb-6">Add Waypoint</h1>
         <form>
           <TextInput
             id="address"
             label="Waypoint Address"
             type="text"
             v-model="waypointForm.address"
+            required
+            :error="errorMessage"
+            @input="clearErrorMessage"
           />
           <select
             class="w-full mb-4 px-3 py-2 border border-gray-300 rounded-md"
