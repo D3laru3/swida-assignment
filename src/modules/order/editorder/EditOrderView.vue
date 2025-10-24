@@ -100,11 +100,12 @@ const closeEditOrder = () => {
       <TextInput
         id="orderNumber"
         label="Order Number"
-        type="text"
+        type="number"
         v-model="updateOrderForm.orderNumber"
         :error="errorMessage"
         @input="clearErrorMessage"
         required
+        disabled
       />
       <TextInput
         id="customerName"
@@ -131,10 +132,10 @@ const closeEditOrder = () => {
         </thead>
         <tbody>
           <tr v-for="(waypoint, index) in updateOrderForm.waypoints" :key="index" class="table-row">
-            <td class="table-cell">
+            <td class="table-cell cursor-default" :title="waypoint.address">
               <span>{{ waypoint.address }}</span>
             </td>
-            <td class="table-cell">
+            <td class="table-cell cursor-default" :title="waypoint.type">
               <span>{{ waypoint.type }}</span>
             </td>
             <td class="table-cell max-w-6">
@@ -159,7 +160,7 @@ const closeEditOrder = () => {
         </button>
       </div>
     </form>
-    <div class="flex justify-end gap-2 mt-4">
+    <div class="flex justify-end gap-2 mt-8">
       <SecondaryButton label="Cancel" @click="closeEditOrder" />
       <PrimaryButton label="Update Order" type="submit" form="updateOrderForm" />
     </div>

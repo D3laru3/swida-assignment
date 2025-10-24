@@ -19,6 +19,7 @@ const updateCurrentPage = (value: number) => {
   emit('update:currentPage', value)
 }
 </script>
+
 <template>
   <div v-if="totalPages > 1" class="flex justify-center items-center">
     <button

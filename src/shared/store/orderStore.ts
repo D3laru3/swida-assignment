@@ -73,6 +73,9 @@ export const useOrderStore = defineStore('order', {
           if (error.message.includes('409')) {
             throw new Error('Order number already exists. Please use a different order number.')
           }
+          if (error.message.includes('404')) {
+            throw new Error('Order not found')
+          }
           throw error
         })
     },

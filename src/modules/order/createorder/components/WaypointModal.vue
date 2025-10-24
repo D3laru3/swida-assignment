@@ -58,6 +58,7 @@ const addWaypoint = () => {
             :error="errorMessage"
             @input="clearErrorMessage"
           />
+          <label for="type" class="block text-gray-700 font-bold mb-2">Waypoint Type</label>
           <select
             class="w-full mb-4 px-3 py-2 border border-gray-300 rounded-md"
             id="type"

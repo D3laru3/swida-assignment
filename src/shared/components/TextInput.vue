@@ -6,6 +6,7 @@ const props = defineProps<{
   modelValue?: string
   required?: boolean
   error?: string
+  disabled?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -29,10 +30,11 @@ const updateValue = (value: Event) => {
       <span v-if="props.required" class="text-red-500">*</span>
     </div>
     <input
+      :disabled="props.disabled"
       :type="props.type"
       :id="props.id"
       :value="props.modelValue"
-      class="w-full px-3 py-2 border border-gray-300 rounded-md"
+      class="w-full px-3 py-2 border border-gray-300 rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
       @input="updateValue($event)"
     />
 

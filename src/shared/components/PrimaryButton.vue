@@ -10,6 +10,7 @@ const onClick = () => {
   emit('click')
 }
 </script>
+
 <template>
   <button class="btn-primary" @click="onClick">
     {{ props.label }}

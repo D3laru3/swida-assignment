@@ -15,8 +15,8 @@ const itemsPerPage = computed(() => orderStore.itemsPerPage)
 const currentPage = computed(() => orderStore.currentPage)
 
 onMounted(() => {
-  orderStore.fetchOrders().catch((error) => {
-    console.error('Failed to fetch orders on mount:', error)
+  orderStore.fetchOrders().catch(() => {
+    // TODO: Handle error.
   })
 })
 
@@ -25,17 +25,18 @@ const editOrder = (id: string) => {
 }
 
 const deleteOrder = (id: string) => {
-  orderStore.deleteOrder(id).catch((error) => {
-    console.error('Failed to delete order:', error)
+  orderStore.deleteOrder(id).catch(() => {
+    // TODO: Handle error.
   })
 }
 
 const setCurrentPage = (page: number) => {
-  orderStore.fetchOrders(page, itemsPerPage.value).catch((error) => {
-    console.error('Failed to fetch orders for page:', error)
+  orderStore.fetchOrders(page, itemsPerPage.value).catch(() => {
+    // TODO: Handle error.
   })
 }
 </script>
+
 <template>
   <div class="overflow-x-auto">
     <table class="table">
@@ -50,16 +51,16 @@ const setCurrentPage = (page: number) => {
       </thead>
       <tbody>
         <tr v-for="order in orders" :key="order.orderNumber" class="table-row">
-          <td class="table-cell">
+          <td class="table-cell cursor-default" :title="order.orderNumber">
             <span>{{ order.orderNumber }}</span>
           </td>
-          <td class="table-cell">
+          <td class="table-cell cursor-default" :title="order.customerName">
             <span>{{ order.customerName }}</span>
           </td>
-          <td class="table-cell">
+          <td class="table-cell cursor-default" :title="formatDate(order.date)">
             <span>{{ formatDate(order.date) }}</span>
           </td>
-          <td class="table-cell">
+          <td class="table-cell cursor-default" :title="order.waypoints.length.toString()">
             <span>{{ order.waypoints.length }}</span>
           </td>
           <td>

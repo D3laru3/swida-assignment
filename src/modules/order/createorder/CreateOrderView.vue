@@ -67,7 +67,6 @@ const createOrder = () => {
     })
     .catch((error) => {
       errorMessage.value = error.message
-      console.error('Failed to create order:', error)
     })
 }
 </script>
@@ -85,7 +84,7 @@ const createOrder = () => {
       <TextInput
         id="orderNumber"
         label="Order Number"
-        type="text"
+        type="number"
         v-model="createOrderForm.orderNumber"
         :error="errorMessage"
         @input="clearErrorMessage"
@@ -116,10 +115,10 @@ const createOrder = () => {
         </thead>
         <tbody>
           <tr v-for="(waypoint, index) in createOrderForm.waypoints" :key="index" class="table-row">
-            <td class="table-cell">
+            <td class="table-cell cursor-default" :title="waypoint.address">
               <span>{{ waypoint.address }}</span>
             </td>
-            <td class="table-cell">
+            <td class="table-cell cursor-default" :title="waypoint.type">
               <span>{{ waypoint.type }}</span>
             </td>
             <td class="table-cell max-w-6">
@@ -144,7 +143,7 @@ const createOrder = () => {
         </button>
       </div>
     </form>
-    <div class="flex justify-end gap-2 mt-4">
+    <div class="flex justify-end gap-2 mt-8">
       <SecondaryButton label="Cancel" @click="closeModal" />
       <PrimaryButton label="Create Order" type="submit" form="createOrderForm" />
     </div>
